@@ -271,6 +271,30 @@ exports.addOrUpdateChemistCustomer = async (req, res) => {
     let data = req.body;
 
     // =========================
+    // REQUIRED FIELDS
+    // =========================
+    const requiredFields = [
+      "customer_name",
+      "mobile_number",
+      "gender",
+      "age",
+      "email",
+      "address_line_1",
+      "city",
+      "country",
+      "pincode",
+    ];
+
+    for (let field of requiredFields) {
+      if (!data[field]) {
+        return res.status(400).json({
+          status: false,
+          message: `${field} is required`,
+        });
+      }
+    }
+
+    // =========================
     // NORMALIZE
     // =========================
     for (const key in data) {
@@ -279,77 +303,28 @@ exports.addOrUpdateChemistCustomer = async (req, res) => {
       }
     }
 
-    const email = data.email?.toLowerCase();
-
-    if (!email) {
-      return res.status(400).json({
-        status: false,
-        message: "email is required",
-      });
-    }
+    const email = data.email.toLowerCase();
 
     // =========================
-    // CHECK EXISTING CUSTOMER (by email + chemist)
+    // CHECK EXISTING
     // =========================
     const [existing] = await db.query(
       `SELECT id, customer_unique_id 
        FROM chemist_customer_details 
        WHERE LOWER(email) = ? AND chemist_id = ?`,
-      [email, chemistId]
+      [email, chemistId],
     );
 
     // =========================
-    // 🔐 UNIQUE ID VALIDATION (COMMON FOR BOTH INSERT & UPDATE)
-    // =========================
-    if (data.customer_unique_id) {
-      const [dup] = await db.query(
-        `SELECT id FROM chemist_customer_details
-         WHERE chemist_id = ?
-         AND customer_unique_id = ?
-         AND LOWER(email) != ?`,
-        [chemistId, data.customer_unique_id, email]
-      );
-
-      if (dup.length > 0) {
-        return res.status(400).json({
-          status: false,
-          message: "Customer Unique ID already exists for this chemist",
-        });
-      }
-    }
-
-    // =========================
-    // INSERT (FIRST TIME)
+    // 🆕 CREATE
     // =========================
     if (existing.length === 0) {
-      const requiredFields = [
-        "customer_name",
-        "mobile_number",
-        "gender",
-        "age",
-        "address_line_1",
-        "city",
-        "country",
-        "pincode",
-      ];
-
-      for (let field of requiredFields) {
-        if (!data[field]) {
-          return res.status(400).json({
-            status: false,
-            message: `${field} is required`,
-          });
-        }
-      }
-
-      const customerUniqueId = data.customer_unique_id || null;
-
-      await db.query(
+      const [result] = await db.query(
         `INSERT INTO chemist_customer_details 
         (chemist_id, email, customer_name, mobile_number, age, gender,
          address_line_1, address_line_2, city, country, pincode,
-         store_id, customer_unique_id)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         store_id)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           chemistId,
           email,
@@ -363,23 +338,49 @@ exports.addOrUpdateChemistCustomer = async (req, res) => {
           data.country,
           data.pincode,
           storeId,
-          customerUniqueId,
-        ]
+        ],
+      );
+
+      const insertedId = result.insertId;
+
+      // ✅ SAFE UNIQUE ID
+      const customerUniqueId = `CUST${String(insertedId).padStart(5, "0")}`;
+
+      await db.query(
+        `UPDATE chemist_customer_details 
+         SET customer_unique_id = ?
+         WHERE id = ?`,
+        [customerUniqueId, insertedId],
       );
 
       return res.json({
         status: true,
         message: "Customer created successfully",
+        customer_id: insertedId,
+        chemist_id: chemistId,
+        chemist_unique_id: storeId,
         customer_unique_id: customerUniqueId,
       });
     }
 
     // =========================
-    // UPDATE (SECOND TIME)
+    // 🔁 UPDATE
     // =========================
-    const customerUniqueId =
-      data.customer_unique_id ?? existing[0].customer_unique_id ?? null;
+    let customerUniqueId = existing[0].customer_unique_id;
 
+    // ❗ अगर missing है → generate करो
+    if (!customerUniqueId) {
+      customerUniqueId = `CUST${String(existing[0].id).padStart(5, "0")}`;
+
+      await db.query(
+        `UPDATE chemist_customer_details 
+         SET customer_unique_id = ?
+         WHERE id = ?`,
+        [customerUniqueId, existing[0].id],
+      );
+    }
+
+    // update बाकी fields
     await db.query(
       `UPDATE chemist_customer_details SET
         customer_name = ?,
@@ -390,8 +391,7 @@ exports.addOrUpdateChemistCustomer = async (req, res) => {
         address_line_2 = ?,
         city = ?,
         country = ?,
-        pincode = ?,
-        customer_unique_id = ?
+        pincode = ?
        WHERE id = ?`,
       [
         data.customer_name,
@@ -403,17 +403,18 @@ exports.addOrUpdateChemistCustomer = async (req, res) => {
         data.city,
         data.country,
         data.pincode,
-        customerUniqueId,
         existing[0].id,
-      ]
+      ],
     );
 
     return res.json({
       status: true,
       message: "Customer updated successfully",
+      customer_id: existing[0].id,
+      chemist_id: chemistId,
+      chemist_unique_id: storeId,
       customer_unique_id: customerUniqueId,
     });
-
   } catch (err) {
     return res.status(500).json({
       status: false,
@@ -421,11 +422,14 @@ exports.addOrUpdateChemistCustomer = async (req, res) => {
     });
   }
 };
+
 // ============= generate mesage =============
 
 exports.generateCustomerMessage = async (req, res) => {
   try {
-    const { customer_unique_id, chemist_unique_id } = req.body;
+    const chemist_unique_id = req.chemist.store_id;
+
+    const customer_unique_id = req.params.cust_uniq_id;
 
     if (!customer_unique_id || !chemist_unique_id) {
       return res.status(400).json({

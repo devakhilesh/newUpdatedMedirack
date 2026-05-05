@@ -9,7 +9,7 @@ router.route("/").post(authMiddlewareChemist,addOrUpdateChemistCustomer);
 
 // router.route("/:id").put(authMiddlewareChemist,updateCustomerDetails);
 
-router.route("/gen_message").get(authMiddlewareChemist,generateCustomerMessage)
+router.route("/gen_message/:cust_uniq_id").get(authMiddlewareChemist,generateCustomerMessage)
 
 router.route("/").get(authMiddlewareChemist,getChemistCustomers);
 
