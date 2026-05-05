@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Google Login Test</title>
+  <style>
+    body {
+      font-family: Arial;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #f5f5f5;
+    }
+
+    .container {
+      text-align: center;
+    }
+
+    button {
+      padding: 12px 20px;
+      font-size: 16px;
+      background: #4285F4;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #357ae8;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Login with Google</h2>
+  <button onclick="loginWithGoogle()">Login</button>
+</div>
+
+<script>
+  function loginWithGoogle() {
+    window.location.href = "http://localhost:3001/auth/google";
+  }
+</script>
+
+</body>
+</html>

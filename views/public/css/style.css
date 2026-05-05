@@ -1,0 +1,254 @@
+:root {
+  --medirack-primary: #012970;
+  --medirack-primary-dark: #011a47;
+  --medirack-bg: #f6f9ff;
+  --medirack-card: #ffffff;
+  --medirack-border: #e8edf5;
+  --medirack-text: #444;
+  --medirack-muted: #6c757d;
+  --medirack-shadow: 0 0 20px rgba(1, 41, 112, 0.08);
+}
+
+html, body {
+  height: 100%;
+}
+
+body.admin-body {
+  background: var(--medirack-bg);
+  color: var(--medirack-text);
+  font-family: "Open Sans", sans-serif;
+}
+
+a {
+  text-decoration: none;
+}
+
+#header {
+  height: 60px;
+  background: #fff;
+  box-shadow: var(--medirack-shadow);
+  z-index: 999;
+  padding: 0 20px;
+}
+
+#header .logo {
+  color: var(--medirack-primary);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: .5px;
+}
+
+.toggle-sidebar-btn {
+  font-size: 28px;
+  cursor: pointer;
+  color: var(--medirack-primary);
+  margin-left: 16px;
+}
+
+.header-nav .nav-profile img {
+  width: 36px;
+  height: 36px;
+  object-fit: cover;
+}
+
+.sidebar {
+  position: fixed;
+  top: 60px;
+  left: 0;
+  bottom: 0;
+  width: 280px;
+  padding: 20px;
+  z-index: 996;
+  overflow-y: auto;
+  background: #fff;
+  border-right: 1px solid var(--medirack-border);
+  box-shadow: 0 0 20px rgba(1, 41, 112, 0.05);
+}
+
+.sidebar-nav {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sidebar-nav .nav-item {
+  margin-bottom: 6px;
+}
+
+.sidebar-nav .nav-link {
+  display: flex;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 600;
+  color: #012970;
+  padding: 12px 15px;
+  border-radius: 10px;
+  transition: all 0.2s ease;
+}
+
+.sidebar-nav .nav-link i {
+  font-size: 18px;
+  margin-right: 10px;
+}
+
+.sidebar-nav .nav-link:hover,
+.sidebar-nav .nav-link.active {
+  background: #f0f5ff;
+  color: var(--medirack-primary);
+}
+
+.sidebar-nav .nav-link.collapsed {
+  color: #4154f1;
+}
+
+.sidebar-nav .nav-content {
+  padding-left: 18px;
+  margin-top: 6px;
+}
+
+.sidebar-nav .nav-content .nav-link {
+  font-size: 14px;
+  padding: 10px 14px;
+  font-weight: 500;
+}
+
+.sidebar-nav .logout-link {
+  color: #dc3545;
+}
+
+#main {
+  margin-left: 280px;
+  margin-top: 60px;
+  margin-bottom: 70px;
+  padding: 24px;
+  min-height: calc(100vh - 130px);
+}
+
+.page-title-wrap .pagetitle {
+  margin-bottom: 18px;
+}
+
+.pagetitle h1 {
+  font-size: 24px;
+  margin-bottom: 6px;
+  color: var(--medirack-primary-dark);
+}
+
+.breadcrumb {
+  margin-bottom: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.section {
+  padding-top: 10px;
+}
+
+.card {
+  border: 1px solid var(--medirack-border);
+  border-radius: 16px;
+  box-shadow: var(--medirack-shadow);
+}
+
+.card-header {
+  background: #fff;
+  border-bottom: 1px solid var(--medirack-border);
+  font-weight: 600;
+}
+
+.btn-primary {
+  background: var(--medirack-primary);
+  border-color: var(--medirack-primary);
+}
+
+.btn-primary:hover {
+  background: var(--medirack-primary-dark);
+  border-color: var(--medirack-primary-dark);
+}
+
+.table {
+  vertical-align: middle;
+}
+
+.badge {
+  font-size: 0.85rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: 999px;
+}
+
+.img-fluid {
+  max-width: 100%;
+  height: auto;
+  border: 2px solid var(--medirack-primary);
+  border-radius: 8px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.img-fluid:hover {
+  transform: scale(1.03);
+  box-shadow: 0 4px 15px rgba(0, 123, 255, 0.25);
+}
+
+.close {
+  transition: color 0.3s ease;
+}
+
+.close:hover {
+  color: #ff0000;
+}
+
+.dataTables_wrapper .dt-buttons .btn {
+  margin-right: 6px;
+  margin-bottom: 10px;
+}
+
+.dataTables_filter,
+.dataTables_length {
+  display: none !important;
+}
+
+.footer {
+  font-size: 14px;
+}
+
+.back-to-top {
+  position: fixed;
+  right: 18px;
+  bottom: 90px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--medirack-primary);
+  color: #fff;
+  z-index: 998;
+  box-shadow: var(--medirack-shadow);
+}
+
+.back-to-top:hover {
+  color: #fff;
+  background: var(--medirack-primary-dark);
+}
+
+@media (max-width: 1199px) {
+  .sidebar {
+    left: -280px;
+  }
+
+  body.toggle-sidebar .sidebar {
+    left: 0;
+  }
+
+  #main {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 575px) {
+  #main {
+    padding: 16px;
+  }
+
+  .sidebar {
+    width: 260px;
+  }
+}

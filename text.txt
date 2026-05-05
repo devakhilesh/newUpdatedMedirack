@@ -1,0 +1,183 @@
+Hi Sir,
+
+  Chemist Side Flow
+
+*Scenario 1: Customer registered nahi hai*
+
+ Chemist sirf email se customer add kar sakta hai.
+ System "chemist_customers" table me entry create karega.
+ Is time:
+
+   "customer_id = NULL"
+   "customer_unique_id = NULL"
+ Matlab chemist ko customer registration ka wait nahi karna hai, wo freely add kar sakta hai.
+
+
+
+*Scenario 2: Customer already registered hai*
+
+ Chemist jab email add karega
+ System "customers" table me check karega
+ Agar email mil gaya:
+
+   "customer_id" aur "customer_unique_id" automatically map ho jayega
+ Entry direct linked ho jayegi
+
+
+
+  Customer Side Flow
+
+*Scenario 1: Customer direct register karta hai*
+
+ Chahe kisi chemist ne add kiya ho ya nahi
+ Registration ke time:
+
+   Email store hota hai
+   "customer_unique_id" generate hota hai
+ Normal signup flow hai, koi dependency nahi
+
+
+
+*Scenario 2: Customer ko chemist pehle add kar chuka hai*
+
+ Customer same email se register karta hai
+ System kya karega:
+
+   "chemist_customers" table me jitni bhi entries us email se hain
+   Sabko update karega
+
+ Update me:
+
+ "customer_id fill ho jayega"
+ "customer_unique_id fill ho jayega"
+
+ Matlab saare chemist records ek hi customer se link ho jayenge automatically
+
+
+
+  Key Logic
+
+ Email ko humne *main bridge* banaya hai
+ Chemist independent hai → kabhi bhi add kar sakta hai
+ Customer baad me register kare toh system auto link kar deta hai
+ Customer apna profile khud complete karega (chemist nahi)
+
+
+
+  Final Outcome
+
+ Chemist freely customers add kar sakta hai
+ Customer kabhi bhi register kar sakta hai
+ System automatically dono ko connect kar deta hai (email ke through)
+ Same customer multiple chemists ke saath linked ho sakta hai (scalable design)
+
+
+
+*In short:*
+Humne aisa system design kiya hai jahan chemist email se customer add kar sakta hai, aur jab customer register karta hai toh system automatically sab records ko link kar deta hai.
+
+
+
+Please let me know if any changes are required.
+
+
+
+
+
+*Today's Update*
+
+:: Order table design updated as per complete flow (prescription → order → delivery stages)
+
+*Customer Address APIs completed:*
+
+   Add Address
+   Update (partial fields)
+   Get Single & Get All
+   Default address handling (separate API, single default enforced)
+
+*Customer Prescription module completed:*
+
+   Prescription upload (file validation + cloud upload)
+   Chemist validation + store mapping
+   Default address auto linkage
+
+*Order creation flow completed:*
+
+   Auto order create on prescription upload
+   Unique Order ID generation (RX + code + sequence)
+   Initial order flags setup (sent, pending, etc.)
+
+*Full integration tested end-to-end*
+
+*Pending*
+  reUpload prescription only if status is re_upload
+  all prescriptions for particular chemist 
+  Order by prescription
+
+
+
+
+
+============== *Today's Update* ===========
+
+_*API Documentation Updated on Google Doc*_ (additional)
+
+============== *customer* ===============
+
+ reUpload prescription  (done)
+  all prescriptions for particular chemist (done)
+  Order by prescription       (done)
+ change order address         (done)
+
+============= *chemist* ========
+get All prescriptions for particular customer (done)
+
+get Single prescription of particular customer (done)
+
+AI ocr api to extract medicine for a particular prescripton (in progress) attached response 
+
+
+
+
+
+============== *Today’s work update* ===================
+
+Medicine & billing module complete kiya (add, update, delete APIs)
+Duplicate medicine validation add kiya (same order me repeat avoid)
+Chemist authorization implement kiya (secure update/delete)
+Available & backorder medicines separate API banayi (UI ready)
+Bill summary API with total, tax, savings & payable amount ready
+Order total auto-update logic add kiya after add/update/delete
+Backorder handling with date & proper messaging implement kiya
+
+APIs tested with proper sample data & working fine.
+
+=================  *Pending Task*  =================
+
+chemist ka each order ke against payment qr image upload  (upload change before payment unmarked to true for each order)
+
+Customer side se bhi medincine info dikhana h and bill summary then payment qr then payment verification scanner notes... kl krenge sir 
+
+
+
+
+ ==================== *Today’s work update* ===================
+
+1.Chemist side: Each order ke against payment QR upload 
+
+2.functionality implement kiya (payment hone se pehle QR update/change allowed hai).
+
+
+3.Customer side: Medicine details + bill summary API/UI complete kiya.
+
+4.Payment screen with QR display implement kiya.
+
+5.Complete payment flow done: QR → customer payment → chemist verification (approve/reject).
+
+6.Payment validation & status handling (created, paid, verified, rejected) properly implemented.
+
+7.Payment verification flow + scanner notes integration complete kiya.
+
+8.API documentation Updated 
+
+All planned tasks for today are completed.  

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Login - Medirack</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background: linear-gradient(135deg, #012970, #4154f1);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      border-radius: 15px;
+      padding: 30px;
+      background: #fff;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    .login-card h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #012970;
+    }
+
+    .btn-primary {
+      background-color: #012970;
+      border: none;
+    }
+
+    .btn-primary:hover {
+      background-color: #001f5b;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="login-card">
+  <h2>Medirack Admin</h2>
+
+  <% if (error) { %>
+    <div class="alert alert-danger"><%= error %></div>
+  <% } %>
+
+  <form method="POST" action="/admin/login">
+    <div class="mb-3">
+      <input type="email" class="form-control" name="email" placeholder="Enter Email" required>
+    </div>
+
+    <div class="mb-3">
+      <input type="password" class="form-control" name="password" placeholder="Enter Password" required>
+    </div>
+
+    <button class="btn btn-primary w-100">Login</button>
+  </form>
+</div>
+
+</body>
+</html>

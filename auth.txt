@@ -1,0 +1,130 @@
+ ============== *Google Login API (Android)*==========
+
+ *Endpoint*
+POST https://medirack.onrender.com/android/auth/google
+
+ *Headers*
+Content-Type: application/json
+
+
+*Request Body*
+
+ *Customer ke liye*
+{
+  "idToken": "eyJhbGciOiJSUzI1NiIsImtpZCI6...",
+  "type": "customer"
+}
+ 
+*Chemist ke liye*
+{
+  "idToken": "eyJhbGciOiJSUzI1NiIsImtpZCI6...",
+  "type": "chemist"
+}
+
+
+ *Fields*
+
+- idToken (string, required) → Google Sign-In se mila token  
+- type (string, required) → "customer" ya "chemist"  
+
+
+*Flow (Android)*
+
+1. User Google login karega  
+2. App ko `idToken` milega  
+3. API hit karo  
+4. Backend:
+   - Token verify karega  
+   - google_id → email → create/update karega  
+   - JWT token return karega  
+
+
+*Success Response*
+
+ *Customer Response*
+{
+  "status": true,
+  "message": "Customer login successful",
+  "token": "jwt_token_here",
+  "user": {
+    "id": 5,
+    "email": "user@gmail.com",
+    "name": "Akhilesh",
+    "google_id": "123456789",
+    "customer_unique_id": "RXA15",
+    "is_mpin": 0
+  },
+  "is_mpin": false
+}
+
+
+ *Chemist Response*
+{
+  "status": true,
+  "message": "Login successful",
+  "token": "jwt_token_here",
+  "chemist": {
+    "id": 2,
+    "email": "chemist@gmail.com",
+    "owner_name": "Medical Store",
+    "google_id": "123456789",
+    "store_id": "RXB92"
+  }
+}
+
+
+*Error Responses*
+
+ *Missing fields*
+{
+  "status": false,
+  "message": "idToken and type required"
+}
+
+*Invalid token*
+{
+  "status": false,
+  "message": "Google login failed"
+}
+
+*Email nahi mila*
+{
+  "status": false,
+  "message": "No email found"
+}
+
+
+
+ Android Setup
+
+*Google Sign-In Config*
+.requestEmail()
+.requestIdToken("YOUR_ANDROID_CLIENT_ID")
+
+*idToken kaise milega*
+GoogleSignInAccount account = task.getResult(ApiException.class);
+String idToken = account.getIdToken();
+
+
+
+*API Call Example*
+
+await axios.post("https://medirack.onrender.com/android/auth/google", {
+  idToken: googleIdToken,
+  type: "customer" // ya "chemist"
+});
+
+
+-  Hamesha idToken bhejna hai  
+-  HTTPS use karna hai  
+
+
+ *FINAL*
+
+   Customer login:
+type = "customer"
+
+   Chemist login:
+type = "chemist"
+
+ Baaki sab same flow rahega 

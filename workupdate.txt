@@ -1,0 +1,130 @@
+CREATE TABLE orders (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+
+  prescription_id INT UNSIGNED NOT NULL,
+
+  store_id VARCHAR(50),
+  chemist_id INT UNSIGNED,
+  customer_id INT UNSIGNED,
+
+  address_id INT UNSIGNED,
+
+  order_number VARCHAR(50) UNIQUE,
+
+  status ENUM(
+     'pending',
+  'confirmed',
+  'processing',
+  'out_for_delivery',
+  'delivered',
+  'cancelled'
+) DEFAULT 'pending';
+
+  total_amount DECIMAL(10,2) DEFAULT 0,
+
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+  UNIQUE (prescription_id),
+
+  INDEX idx_order_customer (customer_id),
+  INDEX idx_order_chemist (chemist_id),
+
+  CONSTRAINT fk_order_prescription
+    FOREIGN KEY (prescription_id) REFERENCES prescriptions(id)
+    ON DELETE CASCADE
+);
+
+
+
+CREATE TABLE order_items (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+
+  order_id INT UNSIGNED NOT NULL,
+  medicine_id INT UNSIGNED NOT NULL,
+
+  name VARCHAR(191),
+  quantity INT DEFAULT 1,
+  price DECIMAL(10,2) DEFAULT 0,
+
+  status ENUM('in_stock','out_of_stock') DEFAULT 'in_stock',
+  available_in VARCHAR(50),
+
+  total DECIMAL(10,2) GENERATED ALWAYS AS (quantity * price) STORED,
+
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+  INDEX idx_order_items_order (order_id),
+
+  CONSTRAINT fk_order_items_order
+    FOREIGN KEY (order_id) REFERENCES orders(id)
+    ON DELETE CASCADE
+);
+
+
+
+/// ============== Need to modify according to the required fields ==============
+
+CREATE TABLE medicines (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+
+  order_id INT UNSIGNED NOT NULL,
+  order_unique_id TEXT NULL
+  name VARCHAR(191),
+  quantity INT DEFAULT 1,
+  price DECIMAL(10,2) DEFAULT 0,
+
+  status ENUM('in_stock','out_of_stock') DEFAULT 'in_stock',
+  available_in VARCHAR(50),
+
+  total DECIMAL(10,2) GENERATED ALWAYS AS (quantity * price) STORED,
+
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+  INDEX idx_order_items_order (order_id),
+
+  CONSTRAINT fk_order_items_order
+    FOREIGN KEY (order_id) REFERENCES orders(id)
+    ON DELETE CASCADE
+);
+
+
+CREATE TABLE order_payments (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+
+  order_id INT UNSIGNED NOT NULL,
+
+  payment_status ENUM('pending','success','failed') DEFAULT 'pending',
+  payment_method VARCHAR(50),
+  transaction_id VARCHAR(100),
+
+  amount DECIMAL(10,2),
+
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+  UNIQUE (order_id),
+
+  CONSTRAINT fk_payment_order
+    FOREIGN KEY (order_id) REFERENCES orders(id)
+    ON DELETE CASCADE
+);
+
+
+
+CREATE TABLE addresses (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+
+  customer_id INT UNSIGNED,
+
+  name VARCHAR(100),
+  mobile VARCHAR(20),
+
+  address_line1 VARCHAR(255),
+  address_line2 VARCHAR(255),
+
+  city VARCHAR(100),
+  state VARCHAR(100),
+  pincode VARCHAR(10),
+
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

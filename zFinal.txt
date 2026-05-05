@@ -1,0 +1,112 @@
+
+------------- chemist_shop_details -------------
+
+CREATE TABLE IF NOT EXISTS chemist_shop_details (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  google_id VARCHAR(100) UNIQUE,
+  facebook_id VARCHAR(100) UNIQUE,
+  apple_id VARCHAR(100) UNIQUE,
+  role VARCHAR(10) DEFAULT 'chemist',
+  mobile VARCHAR(20) UNIQUE,
+  email VARCHAR(191) UNIQUE NOT NULL,
+  owner_name VARCHAR(191),
+  store_name VARCHAR(191),
+  shop_type ENUM('retail','wholesale','both'),
+  store_id VARCHAR(50) UNIQUE,
+  address_1 TEXT,
+  address_2 TEXT,
+  city VARCHAR(100),
+  country VARCHAR(100),
+  pincode VARCHAR(20),
+  status ENUM('pending','under_review','approved','rejected') DEFAULT 'pending',
+  rejection_reason TEXT,
+  is_active TINYINT(1) DEFAULT 1,
+  is_profile_completed TINYINT(1) DEFAULT 0,
+  fcm_token VARCHAR(255),
+  terms_accepted TINYINT(1) DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+------------------ chemist_kyc ------------------
+
+CREATE TABLE IF NOT EXISTS chemist_kyc (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  chemist_id INT UNSIGNED NOT NULL,
+  full_name VARCHAR(60) NOT NULL,
+  aadhaar_number VARCHAR(20) NOT NULL,
+  pan_number VARCHAR(20) NOT NULL,
+  aadhaar_front VARCHAR(500) NOT NULL,
+  aadhaar_back VARCHAR(500) NOT NULL,
+  pan_file VARCHAR(500) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+  FOREIGN KEY (chemist_id) REFERENCES chemists(id)
+  ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+--------------------- drug_licenses -------------
+
+// clear krna pdega: jb chemist shop_type me retail / wholesale hi select kr skta h toh figma screen pr dono nhi hona chahiye koi ek hi hoga retail or wholesale
+
+
+CREATE TABLE IF NOT EXISTS drug_licenses (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  chemist_id INT UNSIGNED NOT NULL,
+  license_number VARCHAR(100) NOT NULL,
+  expiry_date DATE NOT NULL,
+  license_file VARCHAR(500) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+  FOREIGN KEY (chemist_id) REFERENCES chemists(id)
+  ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+--------------------- pharmacists -----------------
+
+CREATE TABLE IF NOT EXISTS pharmacists (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  chemist_id INT UNSIGNED NOT NULL,
+  name VARCHAR(191) NOT NULL,
+  registration_number VARCHAR(100) NOT NULL,
+  certificate_file VARCHAR(500) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+  FOREIGN KEY (chemist_id) REFERENCES chemists(id)
+  ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+-------------- statement and gst -------------------
+
+CREATE TABLE IF NOT EXISTS chemist_bank_gst_statements (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  chemist_id INT UNSIGNED NOT NULL UNIQUE,
+  account_name VARCHAR(191) NOT NULL,
+  bank_name VARCHAR(191) NOT NULL,
+  account_number VARCHAR(50) NOT NULL,
+  ifsc_code VARCHAR(20) NOT NULL,
+  cancelled_cheque VARCHAR(500) NOT NULL,
+  gst_number VARCHAR(50) UNIQUE,
+  gst_certificate VARCHAR(500),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+  FOREIGN KEY (chemist_id) REFERENCES chemists(id)
+  ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+------------------- chemist_shop_images -------------
+
+CREATE TABLE IF NOT EXISTS chemist_shop_images (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  chemist_id INT UNSIGNED NOT NULL,
+  image_inside VARCHAR(500) NOT NULL,
+  image_outside VARCHAR(500) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+  FOREIGN KEY (chemist_id) REFERENCES chemists(id)
+  ON DELETE CASCADE ON UPDATE CASCADE
+);

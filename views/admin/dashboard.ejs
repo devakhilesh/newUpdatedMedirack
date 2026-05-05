@@ -1,0 +1,87 @@
+<div class="container-fluid">
+
+  <div class="row g-4">
+
+    <!-- Total -->
+    <div class="col-md-4">
+      <div class="card shadow-sm border-0 p-3">
+        <h6 class="text-muted">Total Chemists</h6>
+        <h2 id="total">0</h2>
+      </div>
+    </div>
+
+    <!-- Approved -->
+    <div class="col-md-4">
+      <div class="card shadow-sm border-0 p-3">
+        <h6 class="text-success">Approved</h6>
+        <h2 id="approved">0</h2>
+      </div>
+    </div>
+
+    <!-- Pending -->
+    <div class="col-md-4">
+      <div class="card shadow-sm border-0 p-3">
+        <h6 class="text-warning">Pending</h6>
+        <h2 id="pending">0</h2>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Recent Chemists -->
+  <!-- <div class="card mt-4 shadow-sm">
+    <div class="card-header">
+      <h5>Recent Chemists</h5>
+    </div>
+    <div class="card-body">
+      <table class="table table-bordered">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Owner</th>
+            <th>Store</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="recentTable">
+          <tr><td colspan="4">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div> -->
+
+</div>
+
+<script>
+// Stats API
+fetch("/admin/dashboard/stats")
+  .then(res => res.json())
+  .then(data => {
+    document.getElementById("total").innerText = data.totalChemists;
+    document.getElementById("approved").innerText = data.approved;
+    document.getElementById("pending").innerText = data.pending;
+  });
+
+// Recent API
+// fetch("/admin/dashboard/recent")
+//   .then(res => res.json())
+//   .then(data => {
+//     let html = "";
+//     data.forEach(c => {
+//       html += `
+//         <tr>
+//           <td>${c.id}</td>
+//           <td>${c.owner_name}</td>
+//           <td>${c.store_name}</td>
+//           <td>
+//             <span class="badge ${c.status === 'approved' ? 'bg-success' : 'bg-warning'}">
+//               ${c.status}
+//             </span>
+//           </td>
+//         </tr>
+//       `;
+//     });
+
+//     document.getElementById("recentTable").innerHTML = html;
+//   });
+</script>
