@@ -195,6 +195,8 @@ exports.googleAndroidLogin = async (req, res) => {
           );
 
           user.google_id = googleId;
+          user.name = name;
+
         } else {
           //  Create new
           const [result] = await db.query(
@@ -224,28 +226,20 @@ exports.googleAndroidLogin = async (req, res) => {
         { expiresIn: process.env.JWT_EXPIRES_IN || "30d" },
       );
 
-      const [rows] = await db.query(
-        `SELECT 
-        is_profile_completed
-       FROM customer_details
-       WHERE LOWER(email) = ?`,
-        [email],
-      );
-
-      let is_profile_completed;
-      if (rows[0].length === 0) {
-        is_profile_completed = 0;
-      } else {
-        is_profile_completed = rows[0].is_profile_completed;
-      }
-
+   
       return res.json({
         status: true,
         message: "Customer login successful",
         token,
-        user,
+       user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      google_id: user.google_id,
+      role: user.role,
+    },
+
         is_mpin: user.is_mpin === 1,
-        is_profile_completed: is_profile_completed,
       });
     }
 

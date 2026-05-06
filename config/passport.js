@@ -4,7 +4,7 @@ const db = require("./db");
 
 passport.use(
   "chemist-google",
- 
+
   new GoogleStrategy(
     {
       clientID: process.env.GOOGLE_CLIENT_ID_CHEMIST,
@@ -16,7 +16,7 @@ passport.use(
         if (!profile.emails || !profile.emails.length) {
           return done(new Error("No email found"), null);
         }
-console.log(process.env.GOOGLE_CLIENT_ID_CHEMIST)
+        console.log(process.env.GOOGLE_CLIENT_ID_CHEMIST);
 
         const email = profile.emails[0].value;
         const googleId = profile.id;

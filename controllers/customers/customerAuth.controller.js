@@ -3,7 +3,7 @@ const db = require("../../config/db");
 const jwt = require("jsonwebtoken");
 const JWT_SECRET = process.env.JWT_SECRET || "my-shared-secret-key";
 //========================= Google Login Callback =====================
-      
+
 // exports.customerGoogleCallback = async (req, res) => {
 //   try {
 //     const user = req.user;
@@ -66,7 +66,7 @@ exports.customerGoogleCallback = async (req, res) => {
     //  Get customer from DB
     // =========================
     const [customerRows] = await db.query(
-      `SELECT id, customer_unique_id FROM customers WHERE id = ?`,
+      `SELECT id FROM customers WHERE id = ?`,
       [customerId],
     );
 
@@ -77,54 +77,6 @@ exports.customerGoogleCallback = async (req, res) => {
       });
     }
 
-    let customer_unique_id = customerRows[0].customer_unique_id;
-
-    // =========================
-    //  Generate unique ID if not exists
-    // =========================
-    if (!customer_unique_id) {
-      const randomStr = Math.random()
-        .toString(36)
-        .substring(2, 4)
-        .toUpperCase();
-      customer_unique_id = `RX${randomStr}${customerId}`;
-
-      await db.query(
-        `UPDATE customers SET customer_unique_id = ? WHERE id = ?`,
-        [customer_unique_id, customerId],
-      );
-    }
-
-    // =========================
-    //  Link with chemist_customers
-    // =========================
-    await db.query(
-      `UPDATE chemist_customers 
-   SET customer_id = ?, customer_unique_id = ?
-   WHERE LOWER(email) = ?
-   AND (
-        customer_id IS NULL 
-        OR customer_id != ?
-        OR customer_unique_id IS NULL
-        OR customer_unique_id != ?
-   )`,
-      [customerId, customer_unique_id, email, customerId, customer_unique_id],
-    );
-
-    // =========================
-    //  sync customer_details
-    // =========================
-   await db.query(
-  `INSERT INTO customer_details (email, customer_id)
-   VALUES (?, ?)
-   ON DUPLICATE KEY UPDATE
-     customer_id = IF(
-       customer_id IS NULL OR customer_id <> VALUES(customer_id),
-       VALUES(customer_id),
-       customer_id
-     )`,
-  [email, customerId]
-);
     // =========================
     // 5. Generate token
     // =========================
@@ -144,7 +96,7 @@ exports.customerGoogleCallback = async (req, res) => {
       token,
       user: {
         ...user,
-        customer_unique_id,
+        // customer_unique_id,
       },
       is_mpin: user.is_mpin === 1,
     });
