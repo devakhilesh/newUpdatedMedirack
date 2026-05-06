@@ -213,57 +213,6 @@ exports.googleAndroidLogin = async (req, res) => {
         }
       }
 
-      //  customer_unique_id SAME
-      let customer_unique_id = user.customer_unique_id;
-
-      if (!customer_unique_id) {
-        const randomStr = Math.random()
-          .toString(36)
-          .substring(2, 4)
-          .toUpperCase();
-
-        customer_unique_id = `RX${randomStr}${user.id}`;
-
-        await db.query(
-          `UPDATE customers SET customer_unique_id = ? WHERE id = ?`,
-          [customer_unique_id, user.id],
-        );
-
-        user.customer_unique_id = customer_unique_id;
-      }
-
-      //  chemist_customers sync SAME
-      await db.query(
-        `UPDATE chemist_customers 
-         SET customer_id = ?, customer_unique_id = ?
-         WHERE LOWER(email) = ?
-         AND (
-              customer_id IS NULL 
-              OR customer_id != ?
-              OR customer_unique_id IS NULL
-              OR customer_unique_id != ?
-         )`,
-        [user.id, customer_unique_id, email, user.id, customer_unique_id],
-      );
-
-      //  customer_details sync SAME
-      await db.query(
-        `INSERT INTO customer_details (email, customer_id, customer_name)
-   VALUES (?, ?, ?)
-   ON DUPLICATE KEY UPDATE
-     customer_id = IF(
-       customer_id IS NULL OR customer_id <> VALUES(customer_id),
-       VALUES(customer_id),
-       customer_id
-     ),
-     customer_name = IF(
-       customer_name IS NULL OR customer_name = '',
-       VALUES(customer_name),
-       customer_name
-     )`,
-        [email, user.id, name],
-      );
-
       //  TOKEN
       const token = jwt.sign(
         {

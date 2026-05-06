@@ -238,6 +238,288 @@ CREATE TABLE IF NOT EXISTS chemist_customer_details (
 
 -- ====================================================================================================
 
+-- ======================
+-- Customer basic details
+-- ======================
+
+CREATE TABLE IF NOT EXISTS customers (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(191),
+  email VARCHAR(191) UNIQUE,
+  google_id VARCHAR(100) UNIQUE,
+  role ENUM('customer') DEFAULT 'customer',
+  fcm_token VARCHAR(255) NULL,
+  m_pin CHAR(4) DEFAULT NULL,
+  is_mpin TINYINT(1) DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+
+
+
+-- ===========================
+--   prescriptions
+-- ===========================
+
+
+CREATE TABLE IF NOT EXISTS prescriptions (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+
+  -- Linking Fields
+  store_id VARCHAR(50) NOT NULL,
+  chemist_id INT UNSIGNED NOT NULL,
+  customer_id INT UNSIGNED NOT NULL,
+  customer_unique_id VARCHAR(100),
+
+  -- Prescription Info
+  prescription_name VARCHAR(191),
+  description TEXT,
+  prescription_file VARCHAR(255), 
+
+  status ENUM('sent','approved','rejected','reupload_requested','completed') DEFAULT 'sent',
+
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uniq_prescription (chemist_id, store_id, customer_unique_id, prescription_file),
+
+  CONSTRAINT fk_prescription_chemist
+  FOREIGN KEY (chemist_id) REFERENCES chemist_shop_details(id)
+  ON DELETE CASCADE,
+
+  CONSTRAINT fk_prescription_customer
+  FOREIGN KEY (customer_id) REFERENCES customers(id)
+  ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- CREATE INDEX idx_prescription_chemist ON prescriptions(chemist_id);
+-- CREATE INDEX idx_prescription_customer ON prescriptions(customer_id);
+-- CREATE INDEX idx_prescription_store ON prescriptions(store_id);
+-- CREATE INDEX idx_prescription_customer_unique ON prescriptions(customer_unique_id);
+
+
+
+
+-- ============================
+--        Orders
+-- ============================
+
+
+
+CREATE TABLE IF NOT EXISTS orders (
+
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+
+  prescription_id INT UNSIGNED NOT NULL,
+  is_prescription_sent TINYINT(1) DEFAULT 0,
+  store_id VARCHAR(50),
+  chemist_id INT UNSIGNED,
+  customer_id INT UNSIGNED,
+
+  address_id INT UNSIGNED,
+
+  order_id VARCHAR(50) UNIQUE,
+
+  is_medicines_added TINYINT(1) DEFAULT 0,
+
+  is_payment_confirmed TINYINT(1) DEFAULT 0,
+
+  is_prepared TINYINT(1) DEFAULT 0,
+
+  is_delivered ENUM(
+  'pending',
+  'delivered',
+  'cancelled'
+) DEFAULT 'pending',
+ 
+  total_amount DECIMAL(10,2) DEFAULT 0,
+
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+ UNIQUE KEY uniq_order_prescription (prescription_id),
+
+  CONSTRAINT fk_order_prescription
+  FOREIGN KEY (prescription_id) REFERENCES prescriptions(id)
+  ON DELETE CASCADE,
+
+  CONSTRAINT fk_orders_address
+  FOREIGN KEY (address_id) REFERENCES customer_addresses(id)
+  ON DELETE SET NULL,
+
+  CONSTRAINT fk_order_chemist
+  FOREIGN KEY (chemist_id) REFERENCES chemist_shop_details(id)
+  ON DELETE CASCADE,
+
+  CONSTRAINT fk_order_customer
+  FOREIGN KEY (customer_id) REFERENCES customers(id)
+  ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- CREATE INDEX idx_order_customer ON orders(customer_id);
+-- CREATE INDEX idx_order_chemist ON orders(chemist_id);
+-- CREATE INDEX idx_order_store ON orders(store_id);
+  
+
+
+
+
+-- =========================
+--   Order  Medicine 
+-- =========================
+
+
+CREATE TABLE IF NOT EXISTS order_medicines (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+
+  --  Relation (Main link with orders)
+  order_id INT UNSIGNED NOT NULL,
+
+  --  Medicine Info
+  medicine_name VARCHAR(191) NOT NULL,
+  salt VARCHAR(191),
+  dosage_form ENUM('Tablet','Capsule','Syrup','Injection','Cream','Drops','Other') DEFAULT 'Tablet',
+
+  --  Pricing
+  mrp DECIMAL(10,2) NOT NULL,
+  selling_price DECIMAL(10,2) NOT NULL,
+  discounted_price DECIMAL(10,2),
+  discount_percent DECIMAL(5,2),
+  amount_saved DECIMAL(10,2),
+
+  --  Packaging
+  tablets_per_strip INT,
+  strips_per_box INT,
+  unit_of_measurement ENUM('Tablet','Strip','Bottle','Piece') DEFAULT 'Tablet',
+  packaging_type ENUM('Strip','Bottle','Box','Loose') DEFAULT 'Strip',
+
+  --  Quantity
+  order_quantity INT NOT NULL,
+
+  --  Stock Snapshot (at order time)
+  stock_quantity INT DEFAULT 0,
+  availability ENUM('In Stock','Out of Stock') DEFAULT 'In Stock', 
+  medicine_status ENUM('pending','in_progress','out_for_delivery','delivered','cancelled') NOT NULL DEFAULT 'pending',
+  delivery_type ENUM('store_pickup','home_delivery') DEFAULT NULL,
+  confirmed_by ENUM('chemist','customer') DEFAULT NULL,
+  delivered_at DATETIME NULL,
+  -- 🏷 Category
+  drug_category VARCHAR(100),
+
+  --  Backorder
+  is_backorder TINYINT(1) DEFAULT 0,
+  backorder_date DATE NULL,
+
+  --  Refill
+  next_refill_date DATE NULL,
+
+  --  Extra
+  note TEXT,
+
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+   CONSTRAINT fk_order_medicine_order
+  FOREIGN KEY (order_id) REFERENCES orders(id)
+  ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- CREATE INDEX idx_order_medicine_order ON order_medicines(order_id);
+-- CREATE INDEX idx_order_medicine_name ON order_medicines(medicine_name);
+
+
+-- ==============================
+-- Payment details chemist order according 
+-- ===============================
+
+CREATE TABLE IF NOT EXISTS order_payments (
+
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+
+  order_id INT UNSIGNED NOT NULL,
+  customer_id INT UNSIGNED NOT NULL,
+  chemist_id INT UNSIGNED NOT NULL,
+
+  --  Chemist sets this first
+  upi_id VARCHAR(100),
+  qr_code_url VARCHAR(255),
+
+  --  Customer fills this
+  amount DECIMAL(10,2),
+  utr_id VARCHAR(100),
+  payment_date DATE,
+  payment_time TIME,
+  payment_screenshot VARCHAR(255),
+
+  --  Status Flow
+  payment_status ENUM(
+    'created',   -- chemist created QR
+    'paid',      -- customer submitted
+    'verified',  -- chemist approved
+    'rejected'   -- chemist rejected
+  ) DEFAULT 'created',
+
+  --  Verification (Chemist side)
+  verified_by INT UNSIGNED NULL,
+  verified_at TIMESTAMP NULL,
+  rejection_reason VARCHAR(255),
+
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+ UNIQUE KEY uniq_order (order_id),
+
+  CONSTRAINT fk_order_payment
+  FOREIGN KEY (order_id) REFERENCES orders(id)
+  ON DELETE CASCADE,
+
+  CONSTRAINT fk_order_payment_chemist
+  FOREIGN KEY (chemist_id) REFERENCES chemist_shop_details(id)
+  ON DELETE CASCADE,
+
+  CONSTRAINT fk_payment_customer
+  FOREIGN KEY (customer_id) REFERENCES customers(id)
+  ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+
+
+-- =======================
+--   customer address 
+-- ======================
+
+
+CREATE TABLE IF NOT EXISTS customer_addresses ( 
+   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+   customer_id INT UNSIGNED NOT NULL,
+
+  label ENUM('home','work','office','hotel','other') DEFAULT 'home',
+
+  name VARCHAR(100),
+  mobile VARCHAR(20),
+
+  address_line1 VARCHAR(255) NOT NULL,
+  address_line2 VARCHAR(255),
+
+  landmark VARCHAR(255) NULL,
+
+  city VARCHAR(100),
+  state VARCHAR(100),
+  pincode VARCHAR(10),
+
+  is_default TINYINT(1) DEFAULT 0,
+
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_customer_addresses_customer
+  FOREIGN KEY (customer_id)
+  REFERENCES customers(id)
+  ON DELETE CASCADE
+  ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+
+-- blacklist tokens
 
 
 CREATE TABLE IF NOT EXISTS blacklist_tokens (
